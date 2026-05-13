@@ -9,7 +9,8 @@ import numpy as np
 import pandas as pd
 import joblib
 import shap
-from flask import Flask, request, jsonify, send_from_directory
+from functools import wraps
+from flask import Flask, request, jsonify, send_from_directory, session, redirect, url_for
 from flask_cors import CORS
 import data_cleaner
 from dotenv import load_dotenv
@@ -18,6 +19,10 @@ from google import genai
 # ── Load Environment Variables ───────────────────────────────────────────
 load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+APP_USERNAME = os.getenv("APP_USERNAME", "admin")
+APP_PASSWORD = os.getenv("APP_PASSWORD", "Burnout123!")
+APP_SECRET_KEY = os.getenv("APP_SECRET_KEY", "change-this-secret-key")
+
 gemini_client = None
 if GEMINI_API_KEY:
     gemini_client = genai.Client(api_key=GEMINI_API_KEY)
@@ -30,6 +35,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 app = Flask(__name__, static_folder=STATIC_DIR)
+app.secret_key = APP_SECRET_KEY
 CORS(app)
 
 # ── Load Model & Explainer Once ─────────────────────────────────────────────
@@ -149,12 +155,58 @@ def generate_recommendations(factors: list, score: float) -> list:
 
 # ── Routes ───────────────────────────────────────────────────────────────────
 
+def is_authenticated():
+    return session.get("authenticated", False)
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if not is_authenticated():
+            return jsonify({"error": "Authentication required."}), 401
+        return view(*args, **kwargs)
+    return wrapped_view
+
+
 @app.route("/")
-def index():
+def landing():
+    return send_from_directory(STATIC_DIR, "landing.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "").strip()
+
+        if username == APP_USERNAME and password == APP_PASSWORD:
+            session["authenticated"] = True
+            return redirect(url_for("dashboard"))
+
+        return redirect(url_for("login") + "?error=invalid")
+
+    # GET request
+    if is_authenticated():
+        return redirect(url_for("dashboard"))
+
+    return send_from_directory(STATIC_DIR, "login.html")
+
+
+@app.route("/dashboard")
+def dashboard():
+    if not is_authenticated():
+        return redirect(url_for("login"))
     return send_from_directory(STATIC_DIR, "index.html")
 
 
+@app.route("/logout")
+def logout():
+    session.pop("authenticated", None)
+    return redirect(url_for("landing"))
+
+
 @app.route("/predict", methods=["POST"])
+@login_required
 def predict():
     """Accept 7 features, return risk score + SHAP explanation."""
     try:
@@ -209,6 +261,7 @@ def predict():
 # ── Run ──────────────────────────────────────────────────────────────────────
 
 @app.route("/upload", methods=["POST"])
+@login_required
 def upload():
     """Accept a CSV file upload, clean the data, and return batch predictions."""
     try:
@@ -284,6 +337,7 @@ def upload():
 
 
 @app.route("/download-sample")
+@login_required
 def download_sample():
     """Serve the sample raw company data CSV for download."""
     return send_from_directory(BASE_DIR, "sample_raw_company_data.csv", as_attachment=True)
@@ -292,6 +346,7 @@ def download_sample():
 # ── AI Chat Routes ───────────────────────────────────────────────────────
 
 @app.route("/chat/context", methods=["POST"])
+@login_required
 def chat_context():
     """Context-aware chat: answer questions about the current burnout analysis."""
     if not gemini_client:
@@ -369,6 +424,7 @@ def chat_context():
 
 
 @app.route("/chat/general", methods=["POST"])
+@login_required
 def chat_general():
     """General-purpose AI chat assistant (no burnout data access)."""
     if not gemini_client:

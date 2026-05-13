@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Burnout Detection</title>
+    <meta name="description" content="AI-powered employee burnout risk detection landing page." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <div class="bg-particles" id="bgParticles"></div>
+    <header class="header landing-header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="24" cy="24" r="20" stroke="url(#grad1)" stroke-width="3" opacity="0.3"/>
+                        <path d="M24 8C15.2 8 8 15.2 8 24s7.2 16 16 16 16-7.2 16-16S32.8 8 24 8z" fill="url(#grad1)" opacity="0.15"/>
+                        <path d="M24 14v10l7 7" stroke="url(#grad1)" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="24" cy="24" r="2.5" fill="url(#grad1)"/>
+                        <defs>
+                            <linearGradient id="grad1" x1="0" y1="0" x2="48" y2="48">
+                                <stop stop-color="#06b6d4"/>
+                                <stop offset="1" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>Burnout Risk Detection</h1>
+                    <p class="tagline">AI-powered employee wellness monitoring for modern teams.</p>
+                </div>
+            </div>
+            <nav class="landing-nav">
+                <a class="nav-btn" href="/login">Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content landing-main">
+        <section class="landing-hero">
+            <div class="hero-copy">
+                <span class="eyebrow">Welcome to your burnout guardrail</span>
+                <h1>Spot employee burnout before it becomes a crisis.</h1>
+                <p>Analyze workload patterns, context switching, after-hours effort, and missed deadlines. Our explainable AI model gives you clear risk signals and action-oriented recommendations.</p>
+                <div class="hero-cta-group">
+                    <a href="/login" class="hero-cta btn-primary">Secure Login</a>
+                </div>
+            </div>
+            <div class="hero-card">
+                <div class="hero-card-inner">
+                    <div class="hero-card-label">AI-Powered Risk Insights</div>
+                    <div class="hero-card-value">92%</div>
+                    <div class="hero-card-desc">Fast, accurate burnout risk predictions that explain why an employee is at risk and what to improve first.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="feature-grid">
+            <div class="feature-card">
+                <h3>Predictive Risk Scoring</h3>
+                <p>Get a normalized burnout risk score from task and work-pattern data.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Explainable Insights</h3>
+                <p>Understand top contributing factors with SHAP-based feature impact analysis.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Batch Analysis</h3>
+                <p>Upload company data in bulk and surface employee risk levels in one go.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Action Recommendations</h3>
+                <p>Receive clear improvement actions for workload balance, focus time, and deadline management.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer landing-footer">
+        <p>Secure access, meaningful burnout risk insights, and a clearer path to healthier work habits.</p>
+    </footer>
+</body>
+</html>
