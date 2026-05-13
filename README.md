@@ -1,6 +1,6 @@
 # Employee Burnout Risk Detection System
 
-> **AI-Powered Task-Level Employee Wellness Analysis** — A full-stack web application that predicts employee burnout risk using a Random Forest model and explains the results with SHAP (SHapley Additive exPlanations).
+> **AI-Powered Task-Level Employee Wellness Analysis** — A full-stack web application with secure authentication that predicts employee burnout risk using a Random Forest model and explains the results with SHAP (SHapley Additive exPlanations).
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.1-000000?logo=flask&logoColor=white)
@@ -16,6 +16,7 @@
 - [Key Features](#-key-features)
 - [Tech Stack](#-tech-stack)
 - [Project Structure](#-project-structure)
+- [Authentication System](#-authentication-system)
 - [ML Model & Pipeline](#-ml-model--pipeline)
 - [Input Features](#-input-features)
 - [Data Cleaning Pipeline](#-data-cleaning-pipeline)
@@ -82,7 +83,8 @@ Beyond just a score, the system provides **SHAP-based explanations** showing exa
 | Layer           | Technology                                                       |
 |:---------------:|:-----------------------------------------------------------------|
 | **Frontend**    | HTML5, CSS3 (custom properties, glassmorphism), Vanilla JavaScript |
-| **Backend**     | Python 3.10+, Flask 3.1, Flask-CORS                              |
+| **Backend**     | Python 3.10+, Flask 3.1, Flask-CORS, Flask Sessions              |
+| **Authentication**| Flask Sessions with configurable username/password                |
 | **AI Integration**| Google Gemini 2.5 Flash API (`google-genai`, `python-dotenv`)    |
 | **ML Model**    | scikit-learn `RandomForestRegressor` (100 trees)                  |
 | **Explainability** | SHAP `TreeExplainer`                                           |
@@ -96,7 +98,7 @@ Beyond just a score, the system provides **SHAP-based explanations** showing exa
 
 ```
 Employee-Burnout-Detection-System/
-├── app.py                        # Flask backend — API routes & SHAP logic
+├── app.py                        # Flask backend — API routes, auth & SHAP logic
 ├── train_model.py                # Model training script (RandomForest)
 ├── data_cleaner.py               # Raw data → model-ready feature cleaner
 ├── generate_sample_data.py       # Generates sample messy CSV for testing
@@ -104,11 +106,48 @@ Employee-Burnout-Detection-System/
 ├── burnout_dataset_6000.csv      # Training dataset (6,000 records)
 ├── sample_raw_company_data.csv   # Sample upload file (25 employees)
 ├── requirements.txt              # Python dependencies
+├── .env                          # Environment variables (API keys, auth)
 ├── README.md                     # You are here
+├── Procfile                      # Heroku deployment configuration
 └── static/
-    ├── index.html                # Single-page frontend
+    ├── index.html                # Dashboard — burnout analysis interface
+    ├── landing.html              # Landing page — app introduction
+    ├── login.html                # Login page — authentication form
     ├── style.css                 # Full styling (dark theme, animations)
     └── script.js                 # Frontend logic (tabs, upload, rendering)
+```
+
+---
+
+## 🔐 Authentication System
+
+The application includes a secure session-based authentication system to protect sensitive employee data and analysis results.
+
+### Features
+- **Session Management**: Flask sessions with configurable timeout
+- **Protected Routes**: All analysis and API endpoints require authentication
+- **Configurable Credentials**: Username and password set via environment variables
+- **Secure Logout**: Proper session cleanup and redirection
+- **Responsive UI**: Mobile-friendly login and landing pages
+
+### Default Credentials
+- **Username**: `admin`
+- **Password**: `Burnout123!`
+
+### Environment Variables
+Configure authentication in your `.env` file:
+```bash
+APP_USERNAME=your_username
+APP_PASSWORD=your_secure_password
+APP_SECRET_KEY=your_random_secret_key_here
+```
+
+### User Flow
+```
+Landing Page → Login Page → Dashboard → Analysis Tools → Logout
+     │              │              │
+     └──────────────┴──────────────┘
+            (Session Required)
 ```
 
 ---
@@ -261,57 +300,67 @@ A **"Download Sample CSV"** link is available that serves `sample_raw_company_da
 ### Full End-to-End Architecture
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│                        FRONTEND                              │
-│  ┌───────────┐    ┌────────────┐    ┌─────────────────────┐  │
-│  │ Tab Switch │    │  Slider/   │    │   Upload Drop Zone  │  │
-│  │ Manual |   │    │  Number    │    │   + File Info Card  │  │
-│  │ Upload     │    │  Inputs    │    │                     │  │
-│  └─────┬─────┘    └─────┬──────┘    └──────────┬──────────┘  │
-│        │                │                      │             │
-│        │       POST /predict          POST /upload           │
-│        │         (JSON)              (FormData)               │
-└────────┼────────────────┼──────────────────────┼─────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│                           AUTHENTICATION FLOW                        │
+│  ┌─────────────┐    ┌────────────┐    ┌─────────────┐    ┌─────────┐  │
+│  │ Landing Page│───▶│ Login Page │───▶│  Dashboard  │───▶│ Logout  │  │
+│  │  (Public)   │    │  (Public)  │    │ (Protected) │    │ (Clear  │  │
+│  └─────────────┘    └────────────┘    └─────────────┘    │ Session)│  │
+│                                                         └─────────┘  │
+└─────────────────────────────────────────────────────────────────────┘
+                                                                            │
+┌─────────────────────────────────────────────────────────────────────┐
+│                        ANALYSIS WORKFLOW                            │
+│  ┌───────────┐    ┌────────────┐    ┌─────────────────────┐          │
+│  │ Tab Switch │    │  Slider/   │    │   Upload Drop Zone  │          │
+│  │ Manual |   │    │  Number    │    │   + File Info Card  │          │
+│  │ Upload     │    │  Inputs    │    │                     │          │
+│  └─────┬─────┘    └─────┬──────┘    └──────────┬──────────┘          │
+│        │                │                      │                     │
+│        │       POST /predict         POST /upload                      │
+│        │         (JSON)              (FormData)                        │
+│        │                │                      │                     │
+└────────┼────────────────┼──────────────────────┼─────────────────────┘
          │                │                      │
-┌────────┼────────────────┼──────────────────────┼─────────────┐
-│        │           FLASK BACKEND               │             │
-│        │                │                      │             │
-│        │         ┌──────▼──────┐      ┌────────▼────────┐    │
-│        │         │  /predict   │      │    /upload       │    │
-│        │         │  endpoint   │      │    endpoint      │    │
-│        │         └──────┬──────┘      └────────┬────────┘    │
-│        │                │                      │             │
-│        │                │              ┌───────▼────────┐    │
-│        │                │              │  data_cleaner  │    │
-│        │                │              │  .clean_data() │    │
-│        │                │              └───────┬────────┘    │
-│        │                │                      │             │
-│        │         ┌──────▼──────────────────────▼──────┐      │
-│        │         │      Random Forest Model           │      │
-│        │         │      (burnout_model.pkl)            │      │
-│        │         └──────────────┬─────────────────────┘      │
+┌────────┼────────────────┼──────────────────────┼─────────────────────┐
+│        │           FLASK BACKEND               │                     │
+│        │                │                      │                     │
+│        │         ┌──────▼──────┐      ┌────────▼────────┐            │
+│        │         │  /predict   │      │    /upload       │            │
+│        │         │  endpoint   │      │    endpoint      │            │
+│        │         └──────┬──────┘      └────────┬────────┘            │
+│        │                │                      │                     │
+│        │                │              ┌───────▼────────┐            │
+│        │                │              │  data_cleaner  │            │
+│        │                │              │  .clean_data() │            │
+│        │                │              └───────┬────────┘            │
+│        │                │                      │                     │
+│        │         ┌──────▼──────────────────────▼──────┐              │
+│        │         │      Random Forest Model           │              │
+│        │         │      (burnout_model.pkl)            │              │
+│        │         └──────────────┬─────────────────────┘              │
+│        │                       │                                     │
+│        │              ┌────────▼─────────┐                           │
+│        │              │  SHAP Explainer  │                           │
+│        │              │  (TreeExplainer) │                           │
+│        │              └────────┬─────────┘                           │
 │        │                       │                             │
-│        │              ┌────────▼─────────┐                   │
-│        │              │  SHAP Explainer  │                   │
-│        │              │  (TreeExplainer) │                   │
-│        │              └────────┬─────────┘                   │
-│        │                       │                             │
-│        │              ┌────────▼─────────┐                   │
-│        │              │  Risk Classify + │                   │
-│        │              │  Recommendations │                   │
-│        │              └────────┬─────────┘                   │
-└────────┼───────────────────────┼─────────────────────────────┘
+│        │              ┌────────▼─────────┐                           │
+│        │              │  Risk Classify + │                           │
+│        │              │  Recommendations │                           │
+│        │              └────────┬─────────┘                           │
+└────────┼───────────────────────┼─────────────────────────────────────┘
          │                       │
-┌────────┼───────────────────────┼─────────────────────────────┐
-│        │            FRONTEND   │                             │
-│        │         ┌─────────────▼──────────────┐              │
-│        │         │  Render Results:           │              │
-│        │         │  • Animated Gauge          │              │
-│        │         │  • SHAP Factor Bars        │              │
-│        │         │  • Recommendations         │              │
-│        │         │  • Batch Table + Modals    │              │
-│        │         └────────────────────────────┘              │
-└──────────────────────────────────────────────────────────────┘
+┌────────┼───────────────────────┼─────────────────────────────────────┐
+│        │            FRONTEND   │                                     │
+│        │         ┌─────────────▼──────────────┐                      │
+│        │         │  Render Results:           │                      │
+│        │         │  • Animated Gauge          │                      │
+│        │         │  • SHAP Factor Bars        │                      │
+│        │         │  • Recommendations         │                      │
+│        │         │  • Batch Table + Modals    │                      │
+│        │         └────────────────────────────┘                      │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -344,21 +393,36 @@ source venv/bin/activate
 pip install -r requirements.txt
 
 # 4. Set up Environment Variables
-# Create a .env file in the root directory and add your Gemini API key (Required for AI Chat features):
-# GEMINI_API_KEY=your_api_key_here
+# Create a .env file in the root directory:
+touch .env
+
+# Add the following variables to .env:
+# Gemini API key (Required for AI Chat features):
+GEMINI_API_KEY=your_api_key_here
+
+# Authentication credentials (Optional - defaults provided):
+APP_SECRET_KEY=change-this-to-a-random-secret-key
 
 # 5. Run the application
 python app.py
 ```
 
-The server will start on **http://localhost:5000**. Open this URL in your browser.
+The server will start on **http://localhost:5000**. Open this URL in your browser to access the landing page.
 
 ### What Happens at Startup
 
 1. Flask loads and serves the static frontend
 2. The pre-trained `burnout_model.pkl` (~18 MB) is loaded into memory
 3. SHAP `TreeExplainer` is initialized (takes a few seconds on first load)
-4. The server prints `Ready!` when fully initialized
+4. Authentication system is configured with your credentials
+5. The server prints `Ready!` when fully initialized
+
+### First Time Setup
+
+1. **Visit the landing page** at `http://localhost:5000`
+2. **Click "Get Started"** to go to the login page
+3. **Login** with the credentials from your `.env` file (or defaults)
+4. **Access the dashboard** to start analyzing employee burnout risk
 
 ### (Optional) Retrain the Model
 
@@ -377,11 +441,51 @@ python train_model.py
 
 ##  API Endpoints
 
+### Authentication Endpoints
+
 ### `GET /`
-Serves the single-page frontend (`static/index.html`).
+Serves the landing page (`static/landing.html`) - public access.
+
+### `GET /login`
+Serves the login page (`static/login.html`) - public access.
+
+### `POST /login`
+Processes login authentication.
+
+**Request Body:**
+```json
+{
+  "username": "admin",
+  "password": "Burnout123!"
+}
+```
+
+**Response (Success):**
+```json
+{
+  "success": true,
+  "redirect": "/dashboard"
+}
+```
+
+**Response (Failure):**
+```json
+{
+  "success": false,
+  "error": "Invalid credentials"
+}
+```
+
+### `GET /dashboard`
+Serves the main application dashboard (`static/index.html`) - **requires authentication**.
+
+### `GET /logout`
+Logs out the current user and redirects to landing page - **requires authentication**.
+
+### Analysis Endpoints (All Require Authentication)
 
 ### `POST /predict`
-Single-employee prediction via JSON.
+Single-employee prediction via JSON - **requires authentication**.
 
 **Request Body:**
 ```json
@@ -424,7 +528,7 @@ Single-employee prediction via JSON.
 ```
 
 ### `POST /upload`
-Batch prediction via file upload (`multipart/form-data`).
+Batch prediction via file upload (`multipart/form-data`) - **requires authentication**.
 
 **Request:** Form data with a `file` field containing a CSV or Excel file.
 
@@ -439,13 +543,13 @@ Batch prediction via file upload (`multipart/form-data`).
 ```
 
 ### `GET /download-sample`
-Downloads the `sample_raw_company_data.csv` file for testing the upload feature.
+Downloads the `sample_raw_company_data.csv` file for testing the upload feature - **requires authentication**.
 
 ### `POST /chat/context`
-Context-aware AI chat that answers questions based on the current employee's burnout analysis. Requires a valid `GEMINI_API_KEY`.
+Context-aware AI chat that answers questions based on the current employee's burnout analysis - **requires authentication**. Requires a valid `GEMINI_API_KEY`.
 
 ### `POST /chat/general`
-General-purpose AI chat assistant that provides helpful answers on any topic. Requires a valid `GEMINI_API_KEY`.
+General-purpose AI chat assistant that provides helpful answers on any topic - **requires authentication**. Requires a valid `GEMINI_API_KEY`.
 
 ---
 
