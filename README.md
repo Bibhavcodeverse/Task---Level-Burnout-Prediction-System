@@ -62,6 +62,11 @@ Beyond just a score, the system provides **SHAP-based explanations** showing exa
 - **Per-employee detail modal** with full SHAP breakdown and recommendations
 - Downloadable sample CSV for reference
 
+### 🤖 AI Chat & Context Advisor
+- **Context-Aware Burnout Advisor**: Ask specific questions about an employee's burnout analysis (e.g., "Why is this employee at high risk?"). The AI has full context of the risk score, SHAP factors, and recommendations.
+- **General AI Chat**: An embedded chat assistant powered by Gemini 2.5 Flash for general queries.
+- Fully integrated with the backend using the official `google-genai` SDK.
+
 ###  Premium UI/UX
 - Dark-themed, glassmorphic design with animated background particles
 - Smooth micro-animations and transitions throughout
@@ -78,6 +83,7 @@ Beyond just a score, the system provides **SHAP-based explanations** showing exa
 |:---------------:|:-----------------------------------------------------------------|
 | **Frontend**    | HTML5, CSS3 (custom properties, glassmorphism), Vanilla JavaScript |
 | **Backend**     | Python 3.10+, Flask 3.1, Flask-CORS                              |
+| **AI Integration**| Google Gemini 2.5 Flash API (`google-genai`, `python-dotenv`)    |
 | **ML Model**    | scikit-learn `RandomForestRegressor` (100 trees)                  |
 | **Explainability** | SHAP `TreeExplainer`                                           |
 | **Data Processing** | Pandas, NumPy                                                |
@@ -337,7 +343,11 @@ source venv/bin/activate
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Run the application
+# 4. Set up Environment Variables
+# Create a .env file in the root directory and add your Gemini API key (Required for AI Chat features):
+# GEMINI_API_KEY=your_api_key_here
+
+# 5. Run the application
 python app.py
 ```
 
@@ -430,6 +440,12 @@ Batch prediction via file upload (`multipart/form-data`).
 
 ### `GET /download-sample`
 Downloads the `sample_raw_company_data.csv` file for testing the upload feature.
+
+### `POST /chat/context`
+Context-aware AI chat that answers questions based on the current employee's burnout analysis. Requires a valid `GEMINI_API_KEY`.
+
+### `POST /chat/general`
+General-purpose AI chat assistant that provides helpful answers on any topic. Requires a valid `GEMINI_API_KEY`.
 
 ---
 
