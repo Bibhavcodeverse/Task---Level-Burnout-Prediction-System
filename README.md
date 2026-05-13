@@ -1,4 +1,4 @@
-# 🔥 Employee Burnout Risk Detection System
+# Employee Burnout Risk Detection System
 
 > **AI-Powered Task-Level Employee Wellness Analysis** — A full-stack web application that predicts employee burnout risk using a Random Forest model and explains the results with SHAP (SHapley Additive exPlanations).
 
@@ -10,7 +10,7 @@
 
 ---
 
-## 📌 Table of Contents
+##  Table of Contents
 
 - [About the Project](#-about-the-project)
 - [Key Features](#-key-features)
@@ -28,7 +28,7 @@
 
 ---
 
-## 📖 About the Project
+##  About the Project
 
 The **Employee Burnout Risk Detection System** is an end-to-end machine learning web application built as a **Major Project for MCA**. It analyses task-level work metrics — such as workload intensity, context switching, overtime, and missed deadlines — to predict an employee's burnout risk on a 0–100 scale with four risk levels:
 
@@ -43,9 +43,9 @@ Beyond just a score, the system provides **SHAP-based explanations** showing exa
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
-### 🎛️ Manual Input Mode
+###  Manual Input Mode
 - Interactive slider + number inputs for all 7 work metrics
 - Instant single-employee burnout analysis
 - Animated gauge visualization with needle and arc
@@ -53,7 +53,7 @@ Beyond just a score, the system provides **SHAP-based explanations** showing exa
 - Personalized actionable recommendations
 - Expandable technical details panel
 
-### 📁 Batch Upload Mode
+###  Batch Upload Mode
 - Upload raw company CSV or Excel (.xlsx/.xls) files
 - **Automatic data cleaning** — handles messy column names, missing values, extra columns
 - Batch predictions for all employees in one click
@@ -62,7 +62,7 @@ Beyond just a score, the system provides **SHAP-based explanations** showing exa
 - **Per-employee detail modal** with full SHAP breakdown and recommendations
 - Downloadable sample CSV for reference
 
-### 🎨 Premium UI/UX
+###  Premium UI/UX
 - Dark-themed, glassmorphic design with animated background particles
 - Smooth micro-animations and transitions throughout
 - Responsive layout that works on all screen sizes
@@ -107,7 +107,7 @@ Employee-Burnout-Detection-System/
 
 ---
 
-## 🧠 ML Model & Pipeline
+##  ML Model & Pipeline
 
 ### Model: Random Forest Regressor
 
@@ -148,7 +148,7 @@ Every prediction is accompanied by a **SHAP (SHapley Additive exPlanations)** br
 
 ---
 
-## 📊 Input Features
+##  Input Features
 
 The model expects exactly **7 task-level features**:
 
@@ -164,7 +164,7 @@ The model expects exactly **7 task-level features**:
 
 ---
 
-## 🧹 Data Cleaning Pipeline
+##  Data Cleaning Pipeline
 
 The `data_cleaner.py` module transforms messy, real-world company data into the model's expected format. Here's exactly what it does:
 
@@ -208,7 +208,7 @@ The `data_cleaner.py` module transforms messy, real-world company data into the 
 
 ---
 
-## 📤 Upload Section — How It Works
+##  Upload Section — How It Works
 
 The upload workflow is a complete pipeline from raw file to per-employee risk analysis:
 
@@ -250,7 +250,7 @@ A **"Download Sample CSV"** link is available that serves `sample_raw_company_da
 
 ---
 
-## 🔄 Application Workflow
+##  Application Workflow
 
 ### Full End-to-End Architecture
 
@@ -310,7 +310,7 @@ A **"Download Sample CSV"** link is available that serves `sample_raw_company_da
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 
@@ -365,7 +365,7 @@ python train_model.py
 
 ---
 
-## 🔌 API Endpoints
+##  API Endpoints
 
 ### `GET /`
 Serves the single-page frontend (`static/index.html`).
