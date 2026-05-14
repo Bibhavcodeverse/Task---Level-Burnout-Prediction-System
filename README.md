@@ -564,6 +564,20 @@ The sample raw data (`generate_sample_data.py`) intentionally includes:
 > - **Manual Input** — adjust sliders and click "Analyze Burnout Risk"
 > - **Upload Data** — upload a CSV and view batch results with per-employee modals
 
+<details>
+  <summary>View Dashboard Screenshots</summary>
+  
+  ![Dashboard Top](screenshot-1.png)
+  <br/>
+  ![Input Section](screenshot-2.png)
+  <br/>
+  ![Analysis Results](screenshot-3.png)
+  <br/>
+  ![Batch Upload](screenshot-4.png)
+  <br/>
+  ![AI Chat](screenshot-5.png)
+</details>
+
 ---
 
 <p align="center">
