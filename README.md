@@ -257,111 +257,99 @@ The `data_cleaner.py` module transforms messy, real-world company data into the 
 
 The upload workflow is a complete pipeline from raw file to per-employee risk analysis:
 
+### System Architecture
+
+```mermaid
+graph TD
+    subgraph Frontend [Frontend Interface]
+        UI[Dashboard UI HTML/CSS/JS]
+        Login[Login Page]
+    end
+
+    subgraph Backend [Flask Server]
+        API_Predict[/predict API]
+        API_Upload[/upload API]
+        API_Chat[/chat APIs]
+        Cleaner[data_cleaner.py]
+    end
+
+    subgraph ML_Pipeline [Machine Learning]
+        RF[Random Forest Model]
+        SHAP[SHAP Explainer]
+    end
+
+    subgraph External [External Services]
+        Gemini[Google Gemini 2.5 API]
+    end
+
+    Login -->|Auth| UI
+    UI -->|JSON Data| API_Predict
+    UI -->|CSV File| API_Upload
+    UI -->|Chat Context| API_Chat
+    
+    API_Upload --> Cleaner
+    Cleaner --> RF
+    API_Predict --> RF
+    
+    RF --> SHAP
+    SHAP -->|Risk & Factors| Backend
+    
+    API_Chat <-->|Prompt & Response| Gemini
 ```
-┌─────────────────┐     ┌──────────────┐     ┌────────────────┐     ┌─────────────────┐
-│  User uploads   │────▶│  Flask reads  │────▶│  data_cleaner  │────▶│  Model predicts │
-│  CSV/Excel file │     │  file into    │     │  cleans & maps │     │  + SHAP explains│
-│  (drag or browse)│     │  DataFrame    │     │  columns       │     │  per employee   │
-└─────────────────┘     └──────────────┘     └────────────────┘     └─────────────────┘
-                                                                            │
-                                                                            ▼
-                                                                  ┌─────────────────┐
-                                                                  │  JSON response   │
-                                                                  │  with results +  │
-                                                                  │  warnings        │
-                                                                  └─────────────────┘
+
+### Data Flow Diagram
+
+```mermaid
+flowchart LR
+    User([User])
+    
+    subgraph System
+        UI[Web Interface]
+        Backend[Flask App]
+        ML[ML Models]
+    end
+    
+    User -- "Enters Data / Uploads CSV" --> UI
+    UI -- "Validates & Sends JSON/FormData" --> Backend
+    Backend -- "Cleans & Formats Data" --> ML
+    ML -- "Scores & SHAP Values" --> Backend
+    Backend -- "Risk Level & Recommendations" --> UI
+    UI -- "Visualizes Results" --> User
 ```
 
-### Step-by-Step:
+### Application Workflow Flowchart
 
-1. **User selects a file** — drag-and-drop onto the drop zone, or click "Browse Files" (accepts `.csv`, `.xlsx`, `.xls`)
-2. **File info displayed** — filename and size shown with option to remove and re-select
-3. **Click "Analyze All Employees"** — sends the file via `POST /upload` as `multipart/form-data`
-4. **Backend reads the file** — uses `pd.read_csv()` or `pd.read_excel()` depending on extension
-5. **Data cleaning** — `data_cleaner.clean_data()` runs the full 8-step pipeline (described above)
-6. **Batch prediction** — model runs `.predict()` on all rows at once for efficiency
-7. **SHAP explanation** — `explainer.shap_values()` computes feature impacts for every employee
-8. **Risk classification** — each score is bucketed into Low/Moderate/High/Critical with colour and emoji
-9. **Recommendations generated** — factor-specific recommendations for each employee
-10. **Response sent** — JSON containing all results, warnings, and the SHAP base value
-11. **Frontend renders**:
-    - **Cleaning warnings** (if any) in a collapsible panel
-    - **Summary cards** showing count per risk level
-    - **Results table** with employee name, score pill, risk badge, top factor tag
-    - **"View Details" button** per employee opens a modal with full SHAP breakdown + recommendations
-
-### Download Sample CSV
-A **"Download Sample CSV"** link is available that serves `sample_raw_company_data.csv` — a 25-employee file with intentionally messy column names, extra columns, and missing values to demonstrate the cleaning pipeline.
-
----
-
-##  Application Workflow
-
-### Full End-to-End Architecture
-
+```mermaid
+flowchart TD
+    Start([Start]) --> Login{Authenticated?}
+    Login -- No --> LoginPage[Login Page]
+    LoginPage --> Auth[Authenticate]
+    Auth --> Login
+    Login -- Yes --> Dashboard[Dashboard]
+    
+    Dashboard --> InputMode{Select Mode}
+    
+    InputMode -- Manual --> ManualInput[Enter 7 Metrics]
+    ManualInput --> Submit[Submit Data]
+    
+    InputMode -- Batch --> UploadFile[Upload CSV/Excel]
+    UploadFile --> Cleaner[data_cleaner.py]
+    Cleaner --> Submit
+    
+    Submit --> ModelPredict[Random Forest Predicts Score]
+    ModelPredict --> ShapExplain[SHAP Explains Factors]
+    
+    ShapExplain --> ClassifyRisk[Classify Risk & Add Recommendations]
+    ClassifyRisk --> Display[Render UI Dashboards]
+    
+    Display --> Chat{Ask AI?}
+    Chat -- Yes --> Prompt[Send Context to Gemini]
+    Prompt --> AI[AI Responds]
+    AI --> Chat
+    
+    Chat -- No --> End([End Session])
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                           AUTHENTICATION FLOW                        │
-│  ┌─────────────┐    ┌────────────┐    ┌─────────────┐    ┌─────────┐  │
-│  │ Landing Page│───▶│ Login Page │───▶│  Dashboard  │───▶│ Logout  │  │
-│  │  (Public)   │    │  (Public)  │    │ (Protected) │    │ (Clear  │  │
-│  └─────────────┘    └────────────┘    └─────────────┘    │ Session)│  │
-│                                                         └─────────┘  │
-└─────────────────────────────────────────────────────────────────────┘
-                                                                            │
-┌─────────────────────────────────────────────────────────────────────┐
-│                        ANALYSIS WORKFLOW                            │
-│  ┌───────────┐    ┌────────────┐    ┌─────────────────────┐          │
-│  │ Tab Switch │    │  Slider/   │    │   Upload Drop Zone  │          │
-│  │ Manual |   │    │  Number    │    │   + File Info Card  │          │
-│  │ Upload     │    │  Inputs    │    │                     │          │
-│  └─────┬─────┘    └─────┬──────┘    └──────────┬──────────┘          │
-│        │                │                      │                     │
-│        │       POST /predict         POST /upload                      │
-│        │         (JSON)              (FormData)                        │
-│        │                │                      │                     │
-└────────┼────────────────┼──────────────────────┼─────────────────────┘
-         │                │                      │
-┌────────┼────────────────┼──────────────────────┼─────────────────────┐
-│        │           FLASK BACKEND               │                     │
-│        │                │                      │                     │
-│        │         ┌──────▼──────┐      ┌────────▼────────┐            │
-│        │         │  /predict   │      │    /upload       │            │
-│        │         │  endpoint   │      │    endpoint      │            │
-│        │         └──────┬──────┘      └────────┬────────┘            │
-│        │                │                      │                     │
-│        │                │              ┌───────▼────────┐            │
-│        │                │              │  data_cleaner  │            │
-│        │                │              │  .clean_data() │            │
-│        │                │              └───────┬────────┘            │
-│        │                │                      │                     │
-│        │         ┌──────▼──────────────────────▼──────┐              │
-│        │         │      Random Forest Model           │              │
-│        │         │      (burnout_model.pkl)            │              │
-│        │         └──────────────┬─────────────────────┘              │
-│        │                       │                                     │
-│        │              ┌────────▼─────────┐                           │
-│        │              │  SHAP Explainer  │                           │
-│        │              │  (TreeExplainer) │                           │
-│        │              └────────┬─────────┘                           │
-│        │                       │                             │
-│        │              ┌────────▼─────────┐                           │
-│        │              │  Risk Classify + │                           │
-│        │              │  Recommendations │                           │
-│        │              └────────┬─────────┘                           │
-└────────┼───────────────────────┼─────────────────────────────────────┘
-         │                       │
-┌────────┼───────────────────────┼─────────────────────────────────────┐
-│        │            FRONTEND   │                                     │
-│        │         ┌─────────────▼──────────────┐                      │
-│        │         │  Render Results:           │                      │
-│        │         │  • Animated Gauge          │                      │
-│        │         │  • SHAP Factor Bars        │                      │
-│        │         │  • Recommendations         │                      │
-│        │         │  • Batch Table + Modals    │                      │
-│        │         └────────────────────────────┘                      │
-└─────────────────────────────────────────────────────────────────────┘
-```
+
 
 ---
 
