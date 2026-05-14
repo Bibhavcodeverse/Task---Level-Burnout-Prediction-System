@@ -261,25 +261,25 @@ The upload workflow is a complete pipeline from raw file to per-employee risk an
 
 ```mermaid
 graph TD
-    subgraph Frontend [Frontend Interface]
-        UI[Dashboard UI HTML/CSS/JS]
-        Login[Login Page]
+    subgraph Frontend ["Frontend Interface"]
+        UI["Dashboard UI HTML/CSS/JS"]
+        Login["Login Page"]
     end
 
-    subgraph Backend [Flask Server]
-        API_Predict[/predict API]
-        API_Upload[/upload API]
-        API_Chat[/chat APIs]
-        Cleaner[data_cleaner.py]
+    subgraph Backend ["Flask Server"]
+        API_Predict["/predict API"]
+        API_Upload["/upload API"]
+        API_Chat["/chat APIs"]
+        Cleaner["data_cleaner.py"]
     end
 
-    subgraph ML_Pipeline [Machine Learning]
-        RF[Random Forest Model]
-        SHAP[SHAP Explainer]
+    subgraph ML_Pipeline ["Machine Learning"]
+        RF["Random Forest Model"]
+        SHAP["SHAP Explainer"]
     end
 
-    subgraph External [External Services]
-        Gemini[Google Gemini 2.5 API]
+    subgraph External ["External Services"]
+        Gemini["Google Gemini 2.5 API"]
     end
 
     Login -->|Auth| UI
@@ -292,21 +292,21 @@ graph TD
     API_Predict --> RF
     
     RF --> SHAP
-    SHAP -->|Risk & Factors| Backend
+    SHAP -->|"Risk & Factors"| Backend
     
-    API_Chat <-->|Prompt & Response| Gemini
+    API_Chat <-->|"Prompt & Response"| Gemini
 ```
 
 ### Data Flow Diagram
 
 ```mermaid
 flowchart LR
-    User([User])
+    User(["User"])
     
-    subgraph System
-        UI[Web Interface]
-        Backend[Flask App]
-        ML[ML Models]
+    subgraph System ["System"]
+        UI["Web Interface"]
+        Backend["Flask App"]
+        ML["ML Models"]
     end
     
     User -- "Enters Data / Uploads CSV" --> UI
@@ -321,33 +321,33 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Start([Start]) --> Login{Authenticated?}
-    Login -- No --> LoginPage[Login Page]
-    LoginPage --> Auth[Authenticate]
+    Start(["Start"]) --> Login{"Authenticated?"}
+    Login -- No --> LoginPage["Login Page"]
+    LoginPage --> Auth["Authenticate"]
     Auth --> Login
-    Login -- Yes --> Dashboard[Dashboard]
+    Login -- Yes --> Dashboard["Dashboard"]
     
-    Dashboard --> InputMode{Select Mode}
+    Dashboard --> InputMode{"Select Mode"}
     
-    InputMode -- Manual --> ManualInput[Enter 7 Metrics]
-    ManualInput --> Submit[Submit Data]
+    InputMode -- Manual --> ManualInput["Enter 7 Metrics"]
+    ManualInput --> Submit["Submit Data"]
     
-    InputMode -- Batch --> UploadFile[Upload CSV/Excel]
-    UploadFile --> Cleaner[data_cleaner.py]
+    InputMode -- Batch --> UploadFile["Upload CSV/Excel"]
+    UploadFile --> Cleaner["data_cleaner.py"]
     Cleaner --> Submit
     
-    Submit --> ModelPredict[Random Forest Predicts Score]
-    ModelPredict --> ShapExplain[SHAP Explains Factors]
+    Submit --> ModelPredict["Random Forest Predicts Score"]
+    ModelPredict --> ShapExplain["SHAP Explains Factors"]
     
-    ShapExplain --> ClassifyRisk[Classify Risk & Add Recommendations]
-    ClassifyRisk --> Display[Render UI Dashboards]
+    ShapExplain --> ClassifyRisk["Classify Risk & Add Recommendations"]
+    ClassifyRisk --> Display["Render UI Dashboards"]
     
-    Display --> Chat{Ask AI?}
-    Chat -- Yes --> Prompt[Send Context to Gemini]
-    Prompt --> AI[AI Responds]
+    Display --> Chat{"Ask AI?"}
+    Chat -- Yes --> Prompt["Send Context to Gemini"]
+    Prompt --> AI["AI Responds"]
     AI --> Chat
     
-    Chat -- No --> End([End Session])
+    Chat -- No --> End(["End Session"])
 ```
 
 
